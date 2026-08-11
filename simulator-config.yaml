@@ -1,0 +1,61 @@
+target_ecosystem: java
+project_name: ife-java-1gb-simulator
+
+artifact_generation_mode: both
+# Allowed values: native | synthetic-size-stress | both
+
+artifact_request:
+  selected_types:
+    - logs
+    - memory
+    - execution_state
+  sizes:
+    logs:
+      - 500MB
+    memory:
+      - 500MB
+    execution_state:
+      - 500MB
+
+scenario_ids:
+  - JAVA-MEM-REFERENCE-LEAK-001
+  - JAVA-CONC-THREAD-DEADLOCK-001
+  - JAVA-POOL-CONNECTION-EXHAUSTION-001
+
+execution_mode: isolated
+# Allowed values: isolated | grouped | composite
+# isolated: exactly one scenario ACTIVE per running application instance at a time. Each of
+# the 3 scenarios above is triggered and captured as its own independent run/job.
+
+native_artifact_size_tolerance_percent: 10
+
+artifact_size_limits:
+  # System-wide immutable hard ceiling. Cannot be overridden by this file, the REST API, or
+  # any CLI flag - see ProductionEnvironmentGuard / SimulatorLimitsProperties.
+  system_hard_ceiling_bytes: 2147483648   # 2GB
+
+  # This job's configured operational ceiling. Must be <= system_hard_ceiling_bytes. Every
+  # single artifact requested by this job (500MB logs / 500MB memory / 500MB execution_state)
+  # is well under both ceilings.
+  hard_max_per_artifact: 1GB
+
+  # Aggregate planned-output ceiling, enforced PER RUN (per scenario invocation), consistent
+  # with execution_mode: isolated - each scenario's own run is its own job for this purpose.
+  max_total_planned_output: 3GB
+
+  max_artifact_variants_per_job: 50
+  minimum_free_disk_reserve: 5GB
+  reject_above_hard_ceiling: true
+  allow_prompt_override_of_hard_ceiling: false
+  auto_batch_within_single_job: true
+
+output_directory: ./generated-runs
+
+runtime_limits:
+  max_process_memory: 3GB
+  max_disk_usage: 50GB
+  max_cpu_duration_seconds: 300
+  max_threads_or_workers: 300
+  max_scenario_duration_seconds: 300
+
+random_seed: 20260808

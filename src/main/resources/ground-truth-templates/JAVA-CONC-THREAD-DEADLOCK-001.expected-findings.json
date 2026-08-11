@@ -1,0 +1,52 @@
+{
+  "run_id": "{{RUN_ID}}",
+  "scenario_id": "{{SCENARIO_ID}}",
+  "ecosystem": "java",
+  "primary_root_cause": {
+    "title": "Two worker threads deadlock by acquiring two locks in opposite order",
+    "category": "concurrency",
+    "severity": "HIGH",
+    "description": "ife-worker-deadlock-A acquires resource-A then attempts resource-B, while ife-worker-deadlock-B acquires resource-B then attempts resource-A. Because both threads are forced (via a CyclicBarrier) to hold their first lock before either attempts the second, the two threads permanently wait on each other - a genuine JVM-level deadlock confirmed by ThreadMXBean.findDeadlockedThreads()."
+  },
+  "contributing_factors": [
+    "Inconsistent lock acquisition order across two code paths",
+    "No lock timeout (lockInterruptibly with no external deadline) once both locks are contended",
+    "Two independent methods (lockResourceAThenB / lockResourceBThenA) each assume they are the only caller"
+  ],
+  "expected_code_locations": [
+    {
+      "file": "src/main/java/com/ife/simulator/scenarios/concurrency/DeadlockCoordinator.java",
+      "class_or_module": "DeadlockCoordinator",
+      "method_or_function": "lockResourceAThenB",
+      "line_range": "31-44"
+    },
+    {
+      "file": "src/main/java/com/ife/simulator/scenarios/concurrency/DeadlockCoordinator.java",
+      "class_or_module": "DeadlockCoordinator",
+      "method_or_function": "lockResourceBThenA",
+      "line_range": "46-59"
+    }
+  ],
+  "expected_artifact_indicators": {
+    "memory": [],
+    "execution_state": [
+      "ife-worker-deadlock-A",
+      "ife-worker-deadlock-B",
+      "DeadlockCoordinator.lockResourceAThenB",
+      "DeadlockCoordinator.lockResourceBThenA",
+      "Found one Java-level deadlock"
+    ],
+    "logs": [
+      "IFE_SCENARIO_JAVA_THREAD_DEADLOCK_001",
+      "IfeDeadlockResourceA",
+      "IfeDeadlockResourceB",
+      "{{CORRELATION_ID}}"
+    ]
+  },
+  "expected_recommendations": [
+    "Enforce a single, consistent global lock-acquisition order across every code path that touches both resources",
+    "Use a lock timeout (tryLock with a deadline) so a would-be deadlock fails fast instead of hanging forever",
+    "Consider a single coarser-grained lock, or a lock-free/immutable design, if both resources are usually updated together"
+  ],
+  "minimum_expected_confidence": 0.85
+}

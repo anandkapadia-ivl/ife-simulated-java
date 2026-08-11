@@ -1,0 +1,123 @@
+# IFE v1.0 Forensic Simulator - scenario catalog (Java/JVM ecosystem)
+# Canonical copy: also mirrored at the project root for documentation purposes.
+# All scenarios are disabled-by-default at the platform level (ENABLE_IFE_SIMULATION=true is
+# required before any scenario may be started) and run in isolated execution mode: only one
+# scenario may be ACTIVE per running application instance at a time.
+
+scenarios:
+  - scenario_id: JAVA-MEM-REFERENCE-LEAK-001
+    name: Static Reference Leak (Unbounded Registry Retention)
+    category: memory-retention
+    ecosystem: java
+    enabled: true
+    execution_mode: isolated
+    risk_level: high
+    description: >
+      A static, never-cleared ConcurrentHashMap (ReferenceLeakRegistry) accumulates
+      IfeLeakMarker-wrapped SimulatedCustomerPayload objects keyed by request ID as a fixed
+      pool of worker threads runs. Nothing ever removes entries, so live heap grows unbounded
+      for the life of the process.
+    trigger:
+      worker_count: 8
+      min_payload_bytes: 65536
+      max_payload_bytes: 262144
+      request_interval_ms: 5
+    safety:
+      max_duration_seconds: 300
+      max_memory_bytes: 3221225432
+      max_threads_or_workers: 8
+      auto_stop: true
+    expected_behavior:
+      retained_type_names:
+        - IfeLeakMarker
+        - SimulatedCustomerPayload
+      expected_thread_name_patterns:
+        - ife-worker-refleak-
+      expected_log_event_ids:
+        - IFE_SCENARIO_JAVA_REFERENCE_LEAK_001
+      expected_source_locations:
+        - file: src/main/java/com/ife/simulator/scenarios/memory/ReferenceLeakRegistry.java
+          class_or_module: ReferenceLeakRegistry
+          method_or_function: retain
+          line_range: "18-23"
+        - file: src/main/java/com/ife/simulator/scenarios/memory/ReferenceLeakScenario.java
+          class_or_module: ReferenceLeakScenario
+          method_or_function: workerLoop
+          line_range: "65-88"
+
+  - scenario_id: JAVA-CONC-THREAD-DEADLOCK-001
+    name: Two-Lock Thread Deadlock
+    category: concurrency
+    ecosystem: java
+    enabled: true
+    execution_mode: isolated
+    risk_level: high
+    description: >
+      Two named worker threads (ife-worker-deadlock-A, ife-worker-deadlock-B) each acquire two
+      ReentrantLocks in opposite order, synchronized by a CyclicBarrier so both threads are
+      guaranteed to hold their first lock before either attempts the second - a deterministic,
+      genuine JVM-level deadlock detectable via ThreadMXBean.findDeadlockedThreads().
+    trigger:
+      worker_count: 2
+      lock_acquisition_delay_ms: 50
+    safety:
+      max_duration_seconds: 300
+      max_memory_bytes: 3221225432
+      max_threads_or_workers: 3
+      auto_stop: true
+    expected_behavior:
+      retained_type_names:
+        - IfeDeadlockDetectedException
+      expected_thread_name_patterns:
+        - ife-worker-deadlock-A
+        - ife-worker-deadlock-B
+      expected_log_event_ids:
+        - IFE_SCENARIO_JAVA_THREAD_DEADLOCK_001
+      expected_source_locations:
+        - file: src/main/java/com/ife/simulator/scenarios/concurrency/DeadlockCoordinator.java
+          class_or_module: DeadlockCoordinator
+          method_or_function: lockResourceAThenB
+          line_range: "31-44"
+        - file: src/main/java/com/ife/simulator/scenarios/concurrency/DeadlockCoordinator.java
+          class_or_module: DeadlockCoordinator
+          method_or_function: lockResourceBThenA
+          line_range: "46-59"
+
+  - scenario_id: JAVA-POOL-CONNECTION-EXHAUSTION-001
+    name: Mock Database Connection Pool Exhaustion
+    category: resource-pool
+    ecosystem: java
+    enabled: true
+    execution_mode: isolated
+    risk_level: medium
+    description: >
+      A fixed-size, in-process MockConnectionPool (no real network or database) has every
+      connection borrowed and held indefinitely by "holder" workers, simulating a slow-query
+      or leaked-connection pattern, while additional "caller" workers repeatedly time out
+      trying to borrow a connection.
+    trigger:
+      pool_size: 10
+      caller_count: 20
+      borrow_timeout_ms: 500
+    safety:
+      max_duration_seconds: 300
+      max_memory_bytes: 3221225432
+      max_threads_or_workers: 30
+      auto_stop: true
+    expected_behavior:
+      retained_type_names:
+        - IfePoolStarvationException
+      expected_thread_name_patterns:
+        - ife-pool-holder-
+        - ife-pool-caller-
+      expected_log_event_ids:
+        - IFE_SCENARIO_JAVA_POOL_EXHAUSTION_001
+      expected_source_locations:
+        - file: src/main/java/com/ife/simulator/infrastructure/mocks/MockConnectionPool.java
+          class_or_module: MockConnectionPool
+          method_or_function: borrow
+          line_range: "30-41"
+        - file: src/main/java/com/ife/simulator/scenarios/pools/ConnectionExhaustionScenario.java
+          class_or_module: ConnectionExhaustionScenario
+          method_or_function: runCaller
+          line_range: "104-125"

@@ -1,0 +1,29 @@
+IFE Forensic Simulator - native JVM thread dump (as-captured)
+run_id: RUN-20260808-000000-0001
+scenario_id: JAVA-CONC-THREAD-DEADLOCK-001
+correlation_id: CORR-RUN-20260808-000000-0001
+capture_timestamp: 2026-08-08T00:00:05Z
+process_id: 12345
+thread_count: 2
+
+Found one Java-level deadlock:
+=============================
+"ife-worker-deadlock-A" is waiting to lock <java.util.concurrent.locks.ReentrantLock$NonfairSync> which is held by "ife-worker-deadlock-B"
+"ife-worker-deadlock-B" is waiting to lock <java.util.concurrent.locks.ReentrantLock$NonfairSync> which is held by "ife-worker-deadlock-A"
+
+"ife-worker-deadlock-A" #23 WAITING
+	at com.ife.simulator.scenarios.concurrency.DeadlockCoordinator.lockResourceAThenB(DeadlockCoordinator.java:37)
+	at com.ife.simulator.scenarios.concurrency.ThreadDeadlockScenario.runWorker(ThreadDeadlockScenario.java:60)
+
+	Locked ownable synchronizers:
+	- <java.util.concurrent.locks.ReentrantLock$NonfairSync>
+
+"ife-worker-deadlock-B" #24 WAITING
+	at com.ife.simulator.scenarios.concurrency.DeadlockCoordinator.lockResourceBThenA(DeadlockCoordinator.java:52)
+	at com.ife.simulator.scenarios.concurrency.ThreadDeadlockScenario.runWorker(ThreadDeadlockScenario.java:60)
+
+	Locked ownable synchronizers:
+	- <java.util.concurrent.locks.ReentrantLock$NonfairSync>
+
+This is a small hand-authored SAMPLE for repository documentation purposes only - real thread
+dumps are generated per run under generated-runs/<run-id>/artifacts/native/execution-state/.

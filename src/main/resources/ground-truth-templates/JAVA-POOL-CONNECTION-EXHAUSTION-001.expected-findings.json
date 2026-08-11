@@ -1,0 +1,49 @@
+{
+  "run_id": "{{RUN_ID}}",
+  "scenario_id": "{{SCENARIO_ID}}",
+  "ecosystem": "java",
+  "primary_root_cause": {
+    "title": "Fixed-size mock connection pool exhausted by long-held connections",
+    "category": "resource-pool",
+    "severity": "MEDIUM",
+    "description": "Ten 'holder' workers each borrow one connection from a 10-connection MockConnectionPool and hold it indefinitely (simulating a slow query or a leaked connection), consuming the entire pool. Twenty additional 'caller' workers repeatedly attempt to borrow a connection and time out after 500ms because no connection is ever returned to the pool while the scenario is active."
+  },
+  "contributing_factors": [
+    "Pool size (10) is smaller than sustained concurrent demand (holders + callers)",
+    "Holder workers never release their borrowed connection back to the pool",
+    "No circuit breaker or backpressure on callers once the pool is observed to be exhausted"
+  ],
+  "expected_code_locations": [
+    {
+      "file": "src/main/java/com/ife/simulator/infrastructure/mocks/MockConnectionPool.java",
+      "class_or_module": "MockConnectionPool",
+      "method_or_function": "borrow",
+      "line_range": "30-41"
+    },
+    {
+      "file": "src/main/java/com/ife/simulator/scenarios/pools/ConnectionExhaustionScenario.java",
+      "class_or_module": "ConnectionExhaustionScenario",
+      "method_or_function": "runCaller",
+      "line_range": "104-125"
+    }
+  ],
+  "expected_artifact_indicators": {
+    "memory": [],
+    "execution_state": [
+      "ife-pool-holder-",
+      "ife-pool-caller-",
+      "MockConnectionPool.borrow"
+    ],
+    "logs": [
+      "IFE_SCENARIO_JAVA_POOL_EXHAUSTION_001",
+      "IfePoolStarvationMarker",
+      "{{CORRELATION_ID}}"
+    ]
+  },
+  "expected_recommendations": [
+    "Ensure every borrowed connection is released in a finally block, even on error paths",
+    "Add a maximum connection hold-time with automatic reclamation and an alert on suspiciously long holds",
+    "Size the pool for sustained concurrent demand, or apply backpressure/queueing with clear caller-facing timeouts"
+  ],
+  "minimum_expected_confidence": 0.8
+}

@@ -1,0 +1,31 @@
+{
+  "scenario_id": "{{SCENARIO_ID}}",
+  "run_id": "{{RUN_ID}}",
+  "correlation_id": "{{CORRELATION_ID}}",
+  "markers": [
+    {
+      "marker": "IfePoolStarvationMarker",
+      "source_file": "ConnectionExhaustionScenario.java",
+      "method": "runCaller",
+      "line_range": "104-125",
+      "expected_stack_fragment": "ConnectionExhaustionScenario.runCaller",
+      "expected_log_event": "IFE_SCENARIO_JAVA_POOL_EXHAUSTION_001"
+    },
+    {
+      "marker": "IfePoolStarvationException",
+      "source_file": "IfePoolStarvationException.java",
+      "method": "<init>",
+      "line_range": "1-10",
+      "expected_stack_fragment": "IfePoolStarvationException",
+      "expected_log_event": "IFE_SCENARIO_JAVA_POOL_EXHAUSTION_001"
+    },
+    {
+      "marker": "MockConnectionPool",
+      "source_file": "MockConnectionPool.java",
+      "method": "borrow",
+      "line_range": "30-41",
+      "expected_stack_fragment": "MockConnectionPool.borrow",
+      "expected_log_event": "IFE_SCENARIO_JAVA_POOL_EXHAUSTION_001"
+    }
+  ]
+}

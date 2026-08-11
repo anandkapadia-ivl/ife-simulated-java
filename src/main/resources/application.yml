@@ -1,0 +1,38 @@
+server:
+  address: 127.0.0.1
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: ife-java-1gb-simulator
+  jackson:
+    serialization:
+      indent-output: true
+
+logging:
+  level:
+    root: INFO
+    com.ife.simulator: INFO
+
+ife:
+  simulation:
+    enabled: ${ENABLE_IFE_SIMULATION:false}
+    environment-name: ${IFE_ENVIRONMENT_NAME:local}
+    random-seed: ${IFE_RANDOM_SEED:20260808}
+  limits:
+    # 2GB - immutable system-wide hard ceiling. Never overridable by config/CLI/REST input.
+    hard-ceiling-bytes: 2147483648
+    # 1GB - this job's configured operational ceiling (must stay <= hard-ceiling-bytes).
+    operational-ceiling-bytes: 1073741824
+    # 3GB - aggregate planned output ceiling, enforced per run (per scenario invocation).
+    max-total-planned-output-bytes: 3221225472
+    # 5GB - minimum free disk space that must remain after generation.
+    minimum-free-disk-reserve-bytes: 5368709120
+    # 3GB - max process memory this simulator is allowed to consume.
+    max-process-memory-bytes: 3221225472
+    # 50GB - max disk usage across all runs.
+    max-disk-usage-bytes: 53687091200
+    # 300s (5 minutes) - max scenario duration before auto-stop.
+    max-scenario-duration-seconds: 300
+    # max concurrently active worker threads a scenario may create.
+    max-threads-or-workers: 300

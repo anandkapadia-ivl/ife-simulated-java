@@ -1,0 +1,32 @@
+ife_version: "1.0"
+
+ecosystem: java
+runtime_version: "21"
+
+supported_artifacts:
+  memory:
+    format: hprof
+    extension: .hprof
+    binary: true
+    parser_name: IFE_JAVA_HPROF_PARSER   # placeholder - see ASSUMPTIONS.md
+    parser_version: "1.0"
+  execution_state:
+    format: jvm_thread_dump
+    extension: .jstack
+    binary: false
+    parser_name: IFE_JAVA_THREAD_PARSER  # placeholder - see ASSUMPTIONS.md
+    parser_version: "1.0"
+  logs:
+    format: json_lines
+    extension: .log
+    encoding: UTF-8
+    parser_name: IFE_LOG_PARSER          # placeholder - see ASSUMPTIONS.md
+    parser_version: "1.0"
+
+constraints:
+  # This job's configured operational ceiling (see simulator-config.yaml). The immutable
+  # system-wide hard ceiling remains 2GB regardless of this value.
+  maximum_file_size: 1GB
+  compression_supported: false
+  source_mapping_required: true
+  symbol_information_required: false

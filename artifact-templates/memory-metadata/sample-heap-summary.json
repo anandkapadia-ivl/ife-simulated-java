@@ -1,0 +1,15 @@
+{
+  "note": "Small hand-authored SAMPLE for repository documentation purposes only. Real heap dumps (.hprof) are binary and are generated per run under generated-runs/<run-id>/artifacts/native/memory/ - this file only illustrates the manifest-level summary shape.",
+  "run_id": "RUN-20260808-000000-0001",
+  "scenario_id": "JAVA-MEM-REFERENCE-LEAK-001",
+  "correlation_id": "CORR-RUN-20260808-000000-0001",
+  "capture_method": "com.sun.management.HotSpotDiagnosticMXBean.dumpHeap(path, live=true)",
+  "requested_size_bytes": 500000000,
+  "actual_size_bytes": 486213120,
+  "size_deviation_percent": -2.76,
+  "validation_status": "VALID",
+  "top_retained_classes": [
+    {"class_name": "com.ife.simulator.scenarios.memory.IfeLeakMarker", "instance_count": 1024},
+    {"class_name": "com.ife.simulator.scenarios.memory.SimulatedCustomerPayload", "instance_count": 1024}
+  ]
+}

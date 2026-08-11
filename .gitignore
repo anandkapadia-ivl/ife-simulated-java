@@ -1,0 +1,44 @@
+# Generated runs and all large/native artifacts - never committed
+generated-runs/**
+!generated-runs/.gitkeep
+*.hprof
+*.dmp
+*.mdmp
+*.gcdump
+*.heapsnapshot
+*.heapprofile
+*.pprof
+*.trace
+*.cpuprofile
+*.jstack
+*.log
+# Small, hand-authored sample artifacts are intentionally kept despite the extensions above.
+!artifact-templates/**
+
+# PID / runtime files
+*.pid
+ife-simulator.pid
+.last-run-id
+
+# Build output
+target/
+*.class
+
+# Maven wrapper cache (keep the wrapper scripts/jar, ignore downloaded distributions)
+.mvn/wrapper/maven-wrapper.jar.sha256
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.bak

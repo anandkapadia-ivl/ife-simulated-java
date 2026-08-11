@@ -1,0 +1,31 @@
+{
+  "scenario_id": "{{SCENARIO_ID}}",
+  "run_id": "{{RUN_ID}}",
+  "correlation_id": "{{CORRELATION_ID}}",
+  "markers": [
+    {
+      "marker": "IfeDeadlockResourceA",
+      "source_file": "DeadlockCoordinator.java",
+      "method": "lockResourceAThenB",
+      "line_range": "31-44",
+      "expected_stack_fragment": "DeadlockCoordinator.lockResourceAThenB",
+      "expected_log_event": "IFE_SCENARIO_JAVA_THREAD_DEADLOCK_001"
+    },
+    {
+      "marker": "IfeDeadlockResourceB",
+      "source_file": "DeadlockCoordinator.java",
+      "method": "lockResourceBThenA",
+      "line_range": "46-59",
+      "expected_stack_fragment": "DeadlockCoordinator.lockResourceBThenA",
+      "expected_log_event": "IFE_SCENARIO_JAVA_THREAD_DEADLOCK_001"
+    },
+    {
+      "marker": "IfeDeadlockDetectedException",
+      "source_file": "ThreadDeadlockScenario.java",
+      "method": "runDetector",
+      "line_range": "70-86",
+      "expected_stack_fragment": "ThreadDeadlockScenario.runDetector",
+      "expected_log_event": "IFE_SCENARIO_JAVA_THREAD_DEADLOCK_001"
+    }
+  ]
+}

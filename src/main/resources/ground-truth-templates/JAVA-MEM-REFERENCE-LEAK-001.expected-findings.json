@@ -1,0 +1,50 @@
+{
+  "run_id": "{{RUN_ID}}",
+  "scenario_id": "{{SCENARIO_ID}}",
+  "ecosystem": "java",
+  "primary_root_cause": {
+    "title": "Static registry retains request payloads indefinitely",
+    "category": "memory-retention",
+    "severity": "HIGH",
+    "description": "ReferenceLeakRegistry is a static ConcurrentHashMap that accumulates IfeLeakMarker-wrapped SimulatedCustomerPayload objects keyed by request ID. No code path ever removes an entry, so every request payload processed by the worker pool remains strongly reachable for the life of the process, causing unbounded heap growth."
+  },
+  "contributing_factors": [
+    "Long-lived static collection with process-wide scope",
+    "No eviction, expiration, or size bound on the registry",
+    "Fixed worker pool continuously feeds new entries into the registry"
+  ],
+  "expected_code_locations": [
+    {
+      "file": "src/main/java/com/ife/simulator/scenarios/memory/ReferenceLeakRegistry.java",
+      "class_or_module": "ReferenceLeakRegistry",
+      "method_or_function": "retain",
+      "line_range": "18-23"
+    },
+    {
+      "file": "src/main/java/com/ife/simulator/scenarios/memory/ReferenceLeakScenario.java",
+      "class_or_module": "ReferenceLeakScenario",
+      "method_or_function": "workerLoop",
+      "line_range": "65-88"
+    }
+  ],
+  "expected_artifact_indicators": {
+    "memory": [
+      "IfeLeakMarker",
+      "SimulatedCustomerPayload",
+      "ReferenceLeakRegistry"
+    ],
+    "execution_state": [
+      "ife-worker-refleak-"
+    ],
+    "logs": [
+      "IFE_SCENARIO_JAVA_REFERENCE_LEAK_001",
+      "{{CORRELATION_ID}}"
+    ]
+  },
+  "expected_recommendations": [
+    "Bound the registry with a size- or time-based eviction policy (e.g. Caffeine cache with maximumSize/expireAfterWrite)",
+    "Remove request-scoped entries once a request completes instead of retaining them for the life of the process",
+    "Avoid static/global collections as a substitute for request-scoped storage"
+  ],
+  "minimum_expected_confidence": 0.85
+}

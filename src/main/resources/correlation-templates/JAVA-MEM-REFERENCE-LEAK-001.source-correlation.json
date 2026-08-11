@@ -1,0 +1,31 @@
+{
+  "scenario_id": "{{SCENARIO_ID}}",
+  "run_id": "{{RUN_ID}}",
+  "correlation_id": "{{CORRELATION_ID}}",
+  "markers": [
+    {
+      "marker": "IfeLeakMarker",
+      "source_file": "ReferenceLeakScenario.java",
+      "method": "workerLoop",
+      "line_range": "65-88",
+      "expected_stack_fragment": "ReferenceLeakScenario.workerLoop",
+      "expected_log_event": "IFE_SCENARIO_JAVA_REFERENCE_LEAK_001"
+    },
+    {
+      "marker": "SimulatedCustomerPayload",
+      "source_file": "SimulatedCustomerPayload.java",
+      "method": "<init>",
+      "line_range": "1-40",
+      "expected_stack_fragment": "SimulatedCustomerPayload.<init>",
+      "expected_log_event": "IFE_SCENARIO_JAVA_REFERENCE_LEAK_001"
+    },
+    {
+      "marker": "ReferenceLeakRegistry",
+      "source_file": "ReferenceLeakRegistry.java",
+      "method": "retain",
+      "line_range": "18-23",
+      "expected_stack_fragment": "ReferenceLeakRegistry.retain",
+      "expected_log_event": "IFE_SCENARIO_JAVA_REFERENCE_LEAK_001"
+    }
+  ]
+}
